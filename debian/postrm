@@ -1,0 +1,47 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# This file is part of openmediavault-md-rescue.
+
+set -e
+
+. /etc/default/openmediavault
+. /usr/share/openmediavault/scripts/helper-functions
+
+remove_boot_service() {
+	# The package owns the script, but the unit is normally created by the
+	# Salt state. Disable and remove it even if the state was never applied.
+	if systemctl list-unit-files omv-md-rescue-assemble.service \
+			>/dev/null 2>&1; then
+		systemctl disable --now omv-md-rescue-assemble.service || :
+	fi
+	rm -f /etc/systemd/system/omv-md-rescue-assemble.service
+	systemctl daemon-reload || :
+	dpkg-trigger update-workbench || :
+}
+
+case "$1" in
+	remove)
+		remove_boot_service
+		;;
+
+	purge)
+		remove_boot_service
+
+		echo "Cleaning up configuration database ..."
+		omv_config_delete "/config/services/mdrescue" || :
+
+		rm -rf /run/openmediavault-md-rescue
+		rm -f /var/lib/openmediavault/mdrescue_tasks.json
+		;;
+
+	upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+		;;
+
+	*)
+		echo "postrm called with unknown argument '$1'" >&2
+		exit 1
+		;;
+esac
+
+exit 0

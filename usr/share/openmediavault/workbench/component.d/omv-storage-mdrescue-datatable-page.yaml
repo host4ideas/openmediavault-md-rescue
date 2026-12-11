@@ -1,0 +1,170 @@
+version: "1.0"
+type: component
+data:
+  name: omv-storage-mdrescue-datatable-page
+  type: datatablePage
+  config:
+    autoReload: 10000
+    stateId: 2d9f6f1e-4b1a-4d5e-9f2a-7c3b1e6d8a41
+    sorters:
+      - dir: asc
+        prop: devicefile
+    store:
+      proxy:
+        service: MdRescue
+        get:
+          method: getArrays
+    rowEnumFmt: '{{ devicefile }}'
+    columns:
+      - name: _("Device")
+        prop: devicefile
+        flexGrow: 1
+        sortable: true
+      - name: _("Level")
+        prop: level
+        flexGrow: 1
+        sortable: true
+        cellTemplateName: chip
+        cellTemplateConfig:
+          map:
+            raid1:
+              value: _("RAID 1")
+            mirror:
+              value: _("RAID 1")
+            raid0:
+              value: _("RAID 0")
+            stripe:
+              value: _("RAID 0")
+            raid5:
+              value: _("RAID 5")
+            raid6:
+              value: _("RAID 6")
+            raid10:
+              value: _("RAID 10")
+            linear:
+              value: _("Linear")
+            multipath:
+              value: _("Multipath")
+            container:
+              value: _("Container")
+            unknown:
+              value: _("Unknown")
+      - name: _("State")
+        prop: state
+        flexGrow: 1
+        sortable: true
+        cellTemplateName: chip
+        cellTemplateConfig:
+          map:
+            active:
+              value: _("Active")
+            clean:
+              value: _("Clean")
+            degraded:
+              value: _("Degraded")
+            inactive:
+              value: _("Inactive")
+            recovering:
+              value: _("Recovering")
+            unknown:
+              value: _("Unknown")
+      - name: _("Active / Total")
+        prop: devicestext
+        flexGrow: 1
+        sortable: false
+      - name: _("Members")
+        prop: devices
+        flexGrow: 2
+        sortable: false
+        cellTemplateName: unsortedList
+      - name: _("Sync / Rebuild")
+        prop: synctext
+        flexGrow: 1
+        sortable: false
+      - name: _("Mounted")
+        prop: mounted
+        flexGrow: 1
+        sortable: true
+        cellTemplateName: checkIcon
+      - name: _("Description")
+        prop: description
+        hidden: true
+        sortable: false
+    actions:
+      - type: button
+        text: _("Force assemble")
+        tooltip: _("Force-assemble the selected inactive array from its available members.")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+            - operator: truthy
+              arg0:
+                prop: can_force_assemble
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Force-assemble {{ _selected[0].devicefile }}? This is intended for an inactive RAID 1 array with at least one available member. The array is started immediately and its filesystem is mounted with mount -a. Confirm that the visible member is the correct, up-to-date disk.")
+        execute:
+          type: request
+          request:
+            service: MdRescue
+            method: forceAssemble
+            task: true
+            progressMessage: _("Force-assembling the selected array ...")
+            params:
+              devicefile: "{{ _selected[0].devicefile }}"
+      - type: button
+        text: _("Convert to single disk")
+        tooltip: _("Permanently convert a degraded 2-disk RAID 1 into a one-disk array.")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+            - operator: truthy
+              arg0:
+                prop: can_convert_single
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Convert {{ _selected[0].devicefile }} permanently to a single-disk RAID 1? The array will be reconfigured with --raid-devices=1 and will no longer expect the missing mirror. This is a permanent topology change. Back up important data before continuing.")
+        execute:
+          type: request
+          request:
+            service: MdRescue
+            method: convertSingleDisk
+            task: true
+            progressMessage: _("Converting the array to single-disk mode ...")
+            params:
+              devicefile: "{{ _selected[0].devicefile }}"
+      - type: button
+        text: _("Recover / replace disk")
+        tooltip: _("Open the guided recovery wizard for the selected array.")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+            - operator: truthy
+              arg0:
+                prop: can_add_member
+        execute:
+          type: url
+          url: "/storage/mdrescue/recover/{{ _selected[0].devicefile | encodeuricomponent }}"
+      - type: divider
+      - type: button
+        text: _("Update mdadm.conf & initramfs")
+        tooltip: _("Regenerate array definitions and rebuild the initramfs.")
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Regenerate /etc/mdadm/mdadm.conf from the currently active arrays and run update-initramfs -u? This keeps the boot environment synchronized with the current array topology.")
+        execute:
+          type: request
+          request:
+            service: MdRescue
+            method: updateInitramfs
+            task: true
+            progressMessage: _("Updating mdadm.conf and initramfs ...")
+      - type: button
+        text: _("Settings")
+        tooltip: _("Configure the optional boot-time assembly service.")
+        execute:
+          type: url
+          url: /storage/mdrescue/settings

@@ -1,0 +1,11 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "storage.mdrescue"
+  position: 31
+  text: _("Multiple Device (Rescue & Recovery)")
+  icon: "mdi:database-alert"
+  url: "/storage/mdrescue"
+  permissions:
+    role:
+      - admin

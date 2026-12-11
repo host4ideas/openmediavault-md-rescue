@@ -1,0 +1,89 @@
+version: "1.0"
+type: component
+data:
+  name: omv-storage-mdrescue-recover-form-page
+  type: formPage
+  config:
+    hints:
+      - type: info
+        text: _("<strong>Destructive operation.</strong> The selected replacement disk or partition must not contain data you need. Wiping removes filesystem, partition-table and MD signatures. Adding a member starts a RAID 1 rebuild; do not power off or reboot during the rebuild.")
+        dismissible: true
+        stateId: a7c4e2b1-6f3d-4a8c-9e2b-1d5f7a9c3e64
+    fields:
+      - type: select
+        name: md_device
+        label: _("Target RAID array")
+        placeholder: _("Select a recoverable RAID 1 array ...")
+        hint: _("Only active RAID 1 arrays with exactly one member are listed.")
+        valueField: devicefile
+        textField: description
+        value: '{{ _routeParams.devicefile }}'
+        store:
+          proxy:
+            service: MdRescue
+            get:
+              method: getArrays
+          filters:
+            - operator: truthy
+              arg0:
+                prop: can_add_member
+          sorters:
+            - dir: asc
+              prop: devicefile
+        validators:
+          required: true
+      - type: select
+        name: disk_device
+        label: _("Replacement disk or partition")
+        placeholder: _("Select a disk or partition ...")
+        hint: _("Only unmounted physical disks and partitions that are not members of an MD array are listed.")
+        valueField: devicefile
+        textField: description
+        store:
+          proxy:
+            service: MdRescue
+            get:
+              method: getCandidateDisks
+          sorters:
+            - dir: asc
+              prop: devicefile
+        validators:
+          required: true
+      - type: checkbox
+        name: wipe_disk
+        label: _("Wipe old superblock and partition table")
+        hint: _("Runs wipefs -a and mdadm --zero-superblock on the target. Keep enabled for a used or previously removed disk.")
+        value: true
+      - type: checkbox
+        name: clone_partitions
+        label: _("Clone partition table from healthy member")
+        hint: _("Required when the array uses partitions (for example /dev/sda1) and you selected a whole replacement disk. The healthy disk's GPT layout is copied with sgdisk -R and new GUIDs are generated with sgdisk -G.")
+        value: false
+    buttons:
+      - template: submit
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Add {{ disk_device }} to {{ md_device }}? Wipe enabled = {{ wipe_disk }}; clone partitions = {{ clone_partitions }}. This starts a RAID rebuild and cannot be undone from this wizard.")
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Recover RAID member")
+              width: 75%
+              startOnInit: true
+              request:
+                service: MdRescue
+                method: addMember
+                params:
+                  md_device: "{{ md_device }}"
+                  disk_device: "{{ disk_device }}"
+                  wipe_disk: "{{ wipe_disk }}"
+                  clone_partitions: "{{ clone_partitions }}"
+              buttons:
+                stop:
+                  hidden: true
+            successUrl: /storage/mdrescue
+      - template: cancel
+        execute:
+          type: url
+          url: /storage/mdrescue

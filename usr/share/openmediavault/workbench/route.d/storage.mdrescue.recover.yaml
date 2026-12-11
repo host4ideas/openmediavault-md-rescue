@@ -1,0 +1,7 @@
+version: "1.0"
+type: route
+data:
+  url: "/storage/mdrescue/recover/:devicefile"
+  title: _("Recover RAID member")
+  editing: false
+  component: omv-storage-mdrescue-recover-form-page

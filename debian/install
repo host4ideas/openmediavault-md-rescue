@@ -1,0 +1,4 @@
+usr/share/openmediavault/* usr/share/openmediavault/
+srv/* srv/
+srv/salt/omv/deploy/mdrescue/files/mdadm-sync.sh usr/lib/openmediavault-md-rescue/
+srv/salt/omv/deploy/mdrescue/files/omv-md-rescue-boot.py usr/lib/openmediavault-md-rescue/

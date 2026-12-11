@@ -1,0 +1,15 @@
+{
+	"type": "config",
+	"id": "conf.service.mdrescue",
+	"title": "MD Rescue",
+	"queryinfo": {
+		"xpath": ".//services/mdrescue",
+		"iterable": false
+	},
+	"properties": {
+		"enable_auto_degraded_boot": {
+			"type": "boolean",
+			"default": false
+		}
+	}
+}

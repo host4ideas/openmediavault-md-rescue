@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="bannerTitle bannerDesc">
+  <title id="bannerTitle">openmediavault-md-rescue</title>
+  <desc id="bannerDesc">Emergency assembly, single-disk conversion and member recovery for OpenMediaVault RAID 1 arrays.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120d0b"/>
+      <stop offset="0.52" stop-color="#1b1410"/>
+      <stop offset="1" stop-color="#241a15"/>
+    </linearGradient>
+    <linearGradient id="hot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="0.55" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#334155"/>
+      <stop offset="1" stop-color="#131c29"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fb7185" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#fb7185" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#fbbf24" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#grid)"/>
+  <circle cx="940" cy="80" r="280" fill="url(#glowA)"/>
+  <circle cx="480" cy="280" r="250" fill="url(#glowB)"/>
+  <rect x="0" y="0" width="6" height="320" fill="url(#hot)"/>
+
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+    <g transform="translate(64 48)">
+      <rect x="0" y="0" width="382" height="30" rx="15" fill="#241a15" stroke="#5a3a2a"/>
+      <circle cx="17" cy="15" r="4" fill="#fb7185"/>
+      <text x="30" y="20" fill="#fecdd3" font-size="11" font-weight="700" letter-spacing="1.6">OPENMEDIAVAULT 8 · MDADM COMPANION</text>
+    </g>
+
+    <text x="64" y="147" fill="#f8fafc" font-size="64" font-weight="800" letter-spacing="-2.4">MD <tspan fill="url(#hot)">Rescue</tspan></text>
+    <text x="66" y="192" fill="#e7d8cd" font-size="23" font-weight="500">Rescue a degraded mirror.</text>
+    <text x="66" y="223" fill="#a8988d" font-size="23" font-weight="400">Before the boot gives up.</text>
+
+    <g transform="translate(66 250)">
+      <rect x="0" y="0" width="516" height="38" rx="10" fill="#0d0a08" stroke="#5a3a2a"/>
+      <rect x="10" y="8" width="22" height="22" rx="6" fill="#241811" stroke="#7c4a2d"/>
+      <path d="M16 15h4v8h-4zm7 0h4v8h-4z" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="42" y="24" fill="#fed7aa" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="14">mdadm --assemble --force --run /dev/md0</text>
+    </g>
+
+    <text x="66" y="306" fill="#746156" font-size="12" font-weight="600" letter-spacing="1.2">RAID 1 · MDADM · SYSTEMD · OMV</text>
+  </g>
+
+  <g transform="translate(828 42)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="310" height="236" rx="24" fill="#0c111a" stroke="#3d2a22" stroke-width="1.5"/>
+    <path d="M0 24A24 24 0 0 1 24 0H286A24 24 0 0 1 310 24V45H0Z" fill="#1a1411"/>
+    <circle cx="23" cy="22" r="4" fill="#fb7185"/>
+    <circle cx="40" cy="22" r="4" fill="#fbbf24"/>
+    <circle cx="57" cy="22" r="4" fill="#34d399"/>
+    <text x="310" y="27" text-anchor="end" fill="#8a6c5d" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">mdrescue</text>
+
+    <g transform="translate(30 62)">
+      <rect x="0" y="0" width="70" height="104" rx="10" fill="url(#metal)" stroke="#4b5f75"/>
+      <rect x="13" y="10" width="44" height="28" rx="4" fill="#0a1019" stroke="#52677d"/>
+      <circle cx="22" cy="60" r="3" fill="#34d399"/>
+      <rect x="32" y="56" width="24" height="7" rx="3.5" fill="#26364a"/>
+      <rect x="36" y="76" width="20" height="3" rx="1.5" fill="#4e6278"/>
+      <rect x="36" y="84" width="14" height="3" rx="1.5" fill="#3b4c60"/>
+      <text x="35" y="128" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">sda</text>
+    </g>
+
+    <g transform="translate(116 62)">
+      <rect x="0" y="0" width="70" height="104" rx="10" fill="url(#metal)" stroke="#7c4a2d" stroke-dasharray="5 4"/>
+      <rect x="13" y="10" width="44" height="28" rx="4" fill="#0a1019" stroke="#7c4a2d"/>
+      <circle cx="22" cy="60" r="3" fill="#fb7185"/>
+      <rect x="32" y="56" width="24" height="7" rx="3.5" fill="#3a2620"/>
+      <path d="M36 78l16 0" stroke="#fb7185" stroke-width="2" stroke-linecap="round"/>
+      <text x="35" y="128" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">sdb ?</text>
+    </g>
+
+    <g transform="translate(210 74)">
+      <path d="M32 0l6 12 13 2-9 10 2 14-12-6-12 6 2-14-9-10 13-2z" fill="#0f2a24" stroke="#34d399" stroke-width="2"/>
+      <path d="M25 27l5 5 10-12" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <rect x="24" y="185" width="262" height="28" rx="14" fill="#18130f" stroke="#4b3023"/>
+    <circle cx="40" cy="199" r="3.5" fill="#fbbf24"/>
+    <text x="52" y="203" fill="#fcd9a8" font-size="10" font-weight="700" letter-spacing="0.9">RAID 1 · SINGLE-DISK MODE</text>
+  </g>
+</svg>

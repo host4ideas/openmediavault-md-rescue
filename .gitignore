@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+debian/.debhelper/
+debian/files
+debian/debhelper-build-stamp
+debian/*.substvars
+debian/tmp/
+../openmediavault-md-rescue_*.deb
+../openmediavault-md-rescue_*.buildinfo
+../openmediavault-md-rescue_*.changes

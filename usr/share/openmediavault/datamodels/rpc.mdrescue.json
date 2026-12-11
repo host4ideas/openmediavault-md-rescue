@@ -1,0 +1,72 @@
+[{
+	"type": "rpc",
+	"id": "rpc.mdrescue.forceassemble",
+	"params": {
+		"type": "object",
+		"properties": {
+			"devicefile": {
+				"type": "string",
+				"format": "devicefile",
+				"required": true
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.convertsingledisk",
+	"params": {
+		"type": "object",
+		"properties": {
+			"devicefile": {
+				"type": "string",
+				"format": "devicefile",
+				"required": true
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.addmember",
+	"params": {
+		"type": "object",
+		"properties": {
+			"md_device": {
+				"type": "string",
+				"format": "devicefile",
+				"required": true
+			},
+			"disk_device": {
+				"type": "string",
+				"format": "devicefile",
+				"required": true
+			},
+			"wipe_disk": {
+				"type": "boolean",
+				"required": true
+			},
+			"clone_partitions": {
+				"type": "boolean",
+				"required": true
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.updateinitramfs",
+	"params": {
+		"type": "object",
+		"properties": {}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.setsettings",
+	"params": {
+		"type": "object",
+		"properties": {
+			"enable_auto_degraded_boot": {
+				"type": "boolean",
+				"required": true
+			}
+		}
+	}
+}]

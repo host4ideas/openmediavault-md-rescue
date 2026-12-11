@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenMediaVault MD Rescue - assemble safe inactive RAID 1 arrays
+Documentation=https://github.com/host4ideas/openmediavault-md-rescue
+DefaultDependencies=no
+After=systemd-udev-settle.service
+Before=local-fs-pre.target shutdown.target
+ConditionPathExists=/proc/mdstat
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/lib/openmediavault-md-rescue/omv-md-rescue-boot.py
+RemainAfterExit=yes
+TimeoutStartSec=180
+Nice=10
+
+[Install]
+WantedBy=local-fs.target

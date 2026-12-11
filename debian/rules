@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+# SPDX-License-Identifier: GPL-3.0-only
+
+%:
+	dh $@
+
+# Scripts executed directly by OMV/Salt must remain executable even when the
+# source tree was copied from a file system that does not preserve Unix modes.
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0755 \
+		debian/openmediavault-md-rescue/usr/share/openmediavault/confdb/create.d/conf.service.mdrescue.sh \
+		debian/openmediavault-md-rescue/usr/lib/openmediavault-md-rescue/mdadm-sync.sh \
+		debian/openmediavault-md-rescue/usr/lib/openmediavault-md-rescue/omv-md-rescue-boot.py

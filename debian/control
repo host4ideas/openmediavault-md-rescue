@@ -1,0 +1,19 @@
+Source: openmediavault-md-rescue
+Section: admin
+XB-Plugin-Section: filesystems
+Priority: optional
+Maintainer: Felix <felix@homeomvnas.local>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/host4ideas/openmediavault-md-rescue
+Rules-Requires-Root: no
+
+Package: openmediavault-md-rescue
+Architecture: all
+Depends: openmediavault (>= 7.0), openmediavault-md, mdadm, gdisk, util-linux, python3, initramfs-tools
+Priority: optional
+Description: openmediavault Linux MD rescue and recovery plugin
+ Companion plugin for openmediavault-md that force-assembles inactive
+ degraded RAID 1 arrays, converts a degraded two-disk mirror to single-disk
+ mode, wipes and re-adds replacement members, updates mdadm.conf and
+ initramfs, and optionally assembles safe inactive RAID 1 arrays at boot.

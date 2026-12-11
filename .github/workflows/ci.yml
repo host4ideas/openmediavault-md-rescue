@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and static validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Install PHP CLI
+        run: sudo apt-get update && sudo apt-get install -y php-cli
+
+      - name: Compile Python helper
+        run: python -m py_compile srv/salt/omv/deploy/mdrescue/files/omv-md-rescue-boot.py
+
+      - name: Run boot parser tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate assets
+        run: python tests/validate_assets.py
+
+      - name: Lint PHP
+        run: |
+          php -l usr/share/openmediavault/engined/module/mdrescue.inc
+          php -l usr/share/openmediavault/engined/rpc/mdrescue.inc
+          php -l tests/php/test_parsers.php
+
+      - name: Run PHP parser checks
+        run: php tests/php/test_parsers.php
+
+      - name: Check shell syntax
+        run: |
+          for script in \
+            debian/postinst \
+            debian/postrm \
+            build.sh \
+            srv/salt/omv/deploy/mdrescue/files/mdadm-sync.sh \
+            usr/share/openmediavault/confdb/create.d/conf.service.mdrescue.sh
+          do
+            sh -n "$script"
+          done
+
+  package:
+    name: Build Debian package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential debhelper devscripts python3-yaml
+
+      - name: Build package
+        run: |
+          chmod +x debian/rules debian/postinst debian/postrm \
+            usr/share/openmediavault/confdb/create.d/conf.service.mdrescue.sh \
+            srv/salt/omv/deploy/mdrescue/files/mdadm-sync.sh \
+            srv/salt/omv/deploy/mdrescue/files/omv-md-rescue-boot.py
+          dpkg-buildpackage -us -uc
+
+      - name: Collect package
+        run: |
+          mkdir -p dist
+          mv ../openmediavault-md-rescue_*.deb dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openmediavault-md-rescue-deb
+          path: dist/*.deb
+          if-no-files-found: error

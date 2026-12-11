@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/storage/mdrescue"
+  title: _("Multiple Device (Rescue & Recovery)")
+  component: omv-storage-mdrescue-datatable-page
