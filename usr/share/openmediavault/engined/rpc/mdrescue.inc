@@ -1682,16 +1682,19 @@ class OMVRpcServiceMdRescue extends \OMV\Rpc\ServiceAbstract
         $path = $node['path'];
         $type = strtolower(isset($node['type']) ? $node['type'] : "");
         $size = intval(isset($node['size']) ? $node['size'] : 0);
-        $model = trim(isset($node['model']) ? $node['model'] : "");
-        $serial = trim(isset($node['serial']) ? $node['serial'] : "");
-        $fstype = trim(isset($node['fstype']) ? $node['fstype'] : "");
+        $model = trim(isset($node['model']) ?
+            (string) $node['model'] : "");
+        $serial = trim(isset($node['serial']) ?
+            (string) $node['serial'] : "");
+        $fstype = trim(isset($node['fstype']) ?
+            (string) $node['fstype'] : "");
         $parentNode = empty($parentPath) ?
             null : $this->getBlockNode($parentPath);
         if ("part" === $type && !is_null($parentNode)) {
             $model = trim(isset($parentNode['model']) ?
-                $parentNode['model'] : $model);
+                (string) $parentNode['model'] : $model);
             $serial = trim(isset($parentNode['serial']) ?
-                $parentNode['serial'] : $serial);
+                (string) $parentNode['serial'] : $serial);
         }
         $label = ("part" === $type) ? "partition" : "disk";
         $description = sprintf(
