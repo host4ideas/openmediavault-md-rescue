@@ -27,7 +27,7 @@
   <a href="#supported-layouts">Supported layouts</a> |
   <a href="#the-workbench-page">Workbench</a> |
   <a href="#how-it-works">How it works</a> |
-  <a href="#quick-start">Quick start</a> |
+  <a href="#install">Install</a> |
   <a href="#safety-model">Safety</a> |
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
@@ -279,34 +279,29 @@ The backups are not restored automatically. They are there so you can inspect
 the original metadata or restore a partition table manually if a recovery step
 goes wrong.
 
-## Quick start
+## Install
 
-### 1. Build
+### 1. Download the release
 
 On the OMV host:
 
 ```sh
-git clone https://github.com/host4ideas/openmediavault-md-rescue.git
-cd openmediavault-md-rescue
+VERSION=1.1.0
+cd /tmp
 
-sudo apt-get update
-sudo apt-get install -y build-essential debhelper devscripts
+curl -fLO "https://github.com/host4ideas/openmediavault-md-rescue/releases/download/v${VERSION}/openmediavault-md-rescue_${VERSION}_all.deb"
+curl -fLO "https://github.com/host4ideas/openmediavault-md-rescue/releases/download/v${VERSION}/openmediavault-md-rescue_${VERSION}_all.deb.sha256"
 
-sh ./build.sh
+sha256sum -c "openmediavault-md-rescue_${VERSION}_all.deb.sha256"
 ```
 
-The package is written to:
+The latest release is at
+<https://github.com/host4ideas/openmediavault-md-rescue/releases/latest>.
 
-```text
-../openmediavault-md-rescue_1.1.0_all.deb
-```
-
-`build.sh` fixes executable bits and runs `dpkg-buildpackage -us -uc`.
-
-### 2. Install
+### 2. Install the package
 
 ```sh
-sudo dpkg -i ../openmediavault-md-rescue_1.1.0_all.deb
+sudo dpkg -i "/tmp/openmediavault-md-rescue_1.1.0_all.deb"
 sudo apt-get -f install
 ```
 
@@ -318,7 +313,7 @@ sudo omv-mkworkbench all
 sudo systemctl restart openmediavault-engined
 ```
 
-### 3. Recover
+### 3. Open the plugin
 
 1. Open **Storage > Multiple Device (Rescue & Recovery)**.
 2. Select the array row.
@@ -329,6 +324,24 @@ sudo systemctl restart openmediavault-engined
    **Reconnect / restore original array** and scan for the original metadata.
 7. For a degraded RAID 1, use **Recover / replace disk** to rebuild the mirror,
    or **Convert to single disk** to run permanently on one member.
+
+## Build from source
+
+Only needed if you want to modify the plugin:
+
+```sh
+git clone https://github.com/host4ideas/openmediavault-md-rescue.git
+cd openmediavault-md-rescue
+
+sudo apt-get update
+sudo apt-get install -y build-essential debhelper devscripts
+
+sh ./build.sh
+sudo dpkg -i ../openmediavault-md-rescue_1.1.0_all.deb
+sudo apt-get -f install
+```
+
+`build.sh` fixes executable bits and runs `dpkg-buildpackage -us -uc`.
 
 ## Configuration
 
