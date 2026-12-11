@@ -6,7 +6,7 @@ data:
   config:
     hints:
       - type: info
-        text: _("<strong>Destructive operation.</strong> The selected replacement disk or partition must not contain data you need. Wiping removes filesystem, partition-table and MD signatures. Adding a member starts a RAID 1 rebuild; do not power off or reboot during the rebuild.")
+        text: _("<strong>Destructive to the target disk only.</strong> The array's healthy member is not wiped, but the selected replacement disk or partition must not contain data you need. Wiping removes file system, partition-table and MD signatures from the target. Adding a member starts a RAID 1 rebuild; do not power off or reboot during the rebuild.")
         dismissible: true
         stateId: a7c4e2b1-6f3d-4a8c-9e2b-1d5f7a9c3e64
     fields:

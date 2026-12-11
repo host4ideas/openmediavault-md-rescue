@@ -34,9 +34,11 @@
 ---
 
 > [!WARNING]
-> RAID recovery is inherently destructive. A wrong disk selection, a stale
-> member or a power loss during a rebuild can destroy data. Make a backup
-> before using any action on this page.
+> These actions are designed to preserve the data on the array when used
+> correctly, but they overwrite the selected replacement disk and can
+> permanently change the array topology. A wrong disk selection, a stale
+> member or a power loss during a rebuild can still cause data loss. Back up
+> important data and verify the selected disks before proceeding.
 
 > [!NOTE]
 > This is a companion to the official `openmediavault-md` plugin. It does not
@@ -70,6 +72,20 @@ This plugin adds those emergency tools in a guarded Workbench workflow.
 | Replace a disk in a partitioned array | Manual `sgdisk` clone + add partition | Guided clone + add |
 | Missing disk prevents boot every time | Manual initramfs/udev work | Optional boot-time assembly service |
 
+## What is and is not destroyed
+
+| Item | Effect |
+| :-- | :-- |
+| Data on the healthy array member | Not intentionally erased. Force-assemble, `--add` and `--grow` operate on existing members and metadata; the plugin never creates or formats a new array. |
+| Selected replacement disk or partition | `wipefs`, `mdadm --zero-superblock` and `sgdisk` overwrite its previous contents. Use a blank disk, or verify and back it up first. |
+| RAID redundancy | Converting to a single disk preserves the surviving member's data but removes mirroring. The remaining disk becomes a single point of failure. |
+| `mdadm.conf` and initramfs | Rewritten after topology changes to keep boot consistent. Back them up before changing the array. |
+| File system | Not reformatted. A stale or wrong member can still expose old data or prevent the file system from mounting; verify the array read-only before making it writable. |
+
+"Preserves array data" means there is no intentional array-wide erase, not that
+recovery is risk-free. A wrong disk selection, a stale member or a power loss
+during a rebuild can still result in data loss.
+
 ## Features
 
 | Feature | What it does |
@@ -81,7 +97,7 @@ This plugin adds those emergency tools in a guarded Workbench workflow.
 | **Partition cloning** | Uses `sgdisk -R` and `sgdisk -G` when the array uses partitions instead of whole disks. |
 | **Boot safety** | Optional `omv-md-rescue-assemble.service` runs before `local-fs-pre.target` and only assembles safe inactive RAID 1 arrays. |
 | **Background tasks** | Long operations stream to the OMV task dialog instead of timing out the Web UI. |
-| **Strict confirmations** | Destructive toolbar actions require explicit confirmation; the recovery wizard warns before wiping. |
+| **Strict confirmations** | Actions that overwrite a replacement disk or change array topology require explicit confirmation; the recovery wizard warns before wiping the target. |
 
 ## The Workbench page
 
@@ -158,7 +174,7 @@ The plugin refuses to proceed when:
   while wiping is disabled.
 
 The RPC methods re-run these checks inside the background task before any
-destructive command, not just when the UI is rendered.
+target-changing command, not just when the UI is rendered.
 
 ## Quick start
 
