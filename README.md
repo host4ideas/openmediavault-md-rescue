@@ -17,6 +17,7 @@
   <a href="https://man7.org/linux/man-pages/man8/mdadm.8.html"><img alt="mdadm" src="https://img.shields.io/badge/mdadm-RAID%201-f97316?style=flat-square"></a>
   <a href="https://www.debian.org/"><img alt="Debian package" src="https://img.shields.io/badge/Debian-package-a81d33?style=flat-square&logo=debian&logoColor=white"></a>
   <a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0--only-22c55e?style=flat-square"></a>
+  <a href="https://github.com/host4ideas/openmediavault-md-rescue/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/host4ideas/openmediavault-md-rescue?style=flat-square&color=f97316"></a>
   <a href="https://github.com/host4ideas/openmediavault-md-rescue/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/host4ideas/openmediavault-md-rescue/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/host4ideas/openmediavault-md-rescue/pulls"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-ec4899?style=flat-square"></a>
 </p>
