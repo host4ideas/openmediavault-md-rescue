@@ -1,0 +1,7 @@
+version: "1.0"
+type: route
+data:
+  url: "/storage/mdrescue/reconnect"
+  title: _("Reconnect / restore original array")
+  editing: false
+  component: omv-storage-mdrescue-reconnect-form-page

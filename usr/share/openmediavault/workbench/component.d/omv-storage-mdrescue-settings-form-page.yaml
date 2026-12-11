@@ -12,7 +12,7 @@ data:
         method: setSettings
     hints:
       - type: info
-        text: _("The boot-time service only assembles <strong>inactive RAID 1</strong> arrays. It requires at least one member for a two-disk mirror and all but one member for larger mirrors. It never assembles RAID 0/5/6 arrays and never mounts filesystems itself.")
+        text: _("The boot-time service only assembles <strong>inactive RAID 1</strong> arrays. It requires at least one member for a two-disk mirror and all but one member for larger mirrors. It never assembles RAID 0/5/6/10 arrays and never mounts filesystems itself. Use the main page to assemble other levels read-only.")
         dismissible: true
         stateId: d4e8b2a6-1c7f-4b9e-8a3d-5f2c9e7b1a48
     fields:

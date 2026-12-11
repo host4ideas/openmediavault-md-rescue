@@ -72,6 +72,10 @@ data:
         prop: devicestext
         flexGrow: 1
         sortable: false
+      - name: _("Missing")
+        prop: missing_devices
+        flexGrow: 1
+        sortable: true
       - name: _("Members")
         prop: devices
         flexGrow: 2
@@ -86,14 +90,40 @@ data:
         flexGrow: 1
         sortable: true
         cellTemplateName: checkIcon
+      - name: _("Read-only")
+        prop: readonly
+        flexGrow: 1
+        sortable: true
+        cellTemplateName: checkIcon
       - name: _("Description")
         prop: description
         hidden: true
         sortable: false
     actions:
       - type: button
-        text: _("Force assemble")
-        tooltip: _("Force-assemble the selected inactive array from its available members.")
+        text: _("Analyze / dry run")
+        tooltip: _("Show what the selected recovery action would do without changing any disk or array.")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("MD rescue analysis")
+              width: 75%
+              startOnInit: true
+              request:
+                service: MdRescue
+                method: analyze
+                params:
+                  md_device: "{{ _selected[0].devicefile }}"
+              buttons:
+                stop:
+                  hidden: true
+      - type: button
+        text: _("Force assemble (read-only)")
+        tooltip: _("Assemble an inactive RAID 1/5/6/10 array read-only. A complete RAID 0 may also be assembled; a degraded RAID 0 is refused.")
         enabledConstraints:
           minSelected: 1
           maxSelected: 1
@@ -103,14 +133,59 @@ data:
                 prop: can_force_assemble
         confirmationDialogConfig:
           template: confirmation
-          message: _("Force-assemble {{ _selected[0].devicefile }}? This is intended for an inactive RAID 1 array with at least one available member. The array is started immediately and its filesystem is mounted with mount -a. Confirm that the visible member is the correct, up-to-date disk.")
+          message: _("Assemble {{ _selected[0].devicefile }} read-only from its available members? RAID 1/5/6/10 arrays are allowed when enough members are available. RAID 0 is only allowed when every member is present. The array is mounted read-only; verify the data before using Remount read-write.")
         execute:
           type: request
           request:
             service: MdRescue
             method: forceAssemble
             task: true
-            progressMessage: _("Force-assembling the selected array ...")
+            progressMessage: _("Assembling the selected array read-only ...")
+            params:
+              devicefile: "{{ _selected[0].devicefile }}"
+              read_only: true
+      - type: button
+        text: _("Remount read-write")
+        tooltip: _("Make an array that was assembled read-only writable after verifying its data.")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+            - operator: truthy
+              arg0:
+                prop: can_remount_rw
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Remount {{ _selected[0].devicefile }} read-write at {{ _selected[0].mountpoint }}? If the array is a degraded RAID 5/6/10, writes are possible but risky. Verify the data read-only first and reconnect missing members as soon as possible.")
+        execute:
+          type: request
+          request:
+            service: MdRescue
+            method: remountReadWrite
+            task: true
+            progressMessage: _("Remounting the array read-write ...")
+            params:
+              devicefile: "{{ _selected[0].devicefile }}"
+      - type: button
+        text: _("Remount read-only")
+        tooltip: _("Protect an active array by remounting its filesystem read-only before inspecting data.")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+            - operator: truthy
+              arg0:
+                prop: can_remount_ro
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Remount {{ _selected[0].devicefile }} read-only at {{ _selected[0].mountpoint }}? OMV services and clients that need write access may fail until you remount it read-write. A running rebuild may be interrupted. This is the safest state for inspecting a degraded array.")
+        execute:
+          type: request
+          request:
+            service: MdRescue
+            method: remountReadOnly
+            task: true
+            progressMessage: _("Remounting the array read-only ...")
             params:
               devicefile: "{{ _selected[0].devicefile }}"
       - type: button
@@ -149,6 +224,12 @@ data:
           type: url
           url: "/storage/mdrescue/recover/{{ _selected[0].devicefile | encodeuricomponent }}"
       - type: divider
+      - type: button
+        text: _("Reconnect / restore original array")
+        tooltip: _("Scan all attached disks for MD metadata and assemble a disconnected original array read-only.")
+        execute:
+          type: url
+          url: /storage/mdrescue/reconnect
       - type: button
         text: _("Update mdadm.conf & initramfs")
         tooltip: _("Regenerate array definitions and rebuild the initramfs.")

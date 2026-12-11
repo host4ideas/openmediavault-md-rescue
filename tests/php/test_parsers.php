@@ -111,5 +111,82 @@ namespace {
         "NVMe partition clone path"
     );
 
+    $minimum = $reflection->getMethod("getMinimumMembers");
+    $minimum->setAccessible(true);
+    check($minimum->invoke($service, "raid1", 2, "") === 1, "RAID 1 minimum");
+    check($minimum->invoke($service, "raid5", 3, "") === 2, "RAID 5 minimum");
+    check($minimum->invoke($service, "raid6", 4, "") === 2, "RAID 6 minimum");
+    check(
+        $minimum->invoke($service, "raid10", 4, "near=2") === 3,
+        "RAID 10 minimum"
+    );
+    check($minimum->invoke($service, "raid0", 2, "") === 2, "RAID 0 minimum");
+
+    $copies = $reflection->getMethod("getRaid10Copies");
+    $copies->setAccessible(true);
+    check($copies->invoke($service, "near=3") === 3, "RAID 10 near copies");
+    check($copies->invoke($service, "far=2") === 2, "RAID 10 far copies");
+    check($copies->invoke($service, "") === 2, "RAID 10 default copies");
+
+    $canAssemble = $reflection->getMethod("canAssembleReadOnly");
+    $canAssemble->setAccessible(true);
+    check(
+        $canAssemble->invoke($service, "raid1", 2, 1, "") === true,
+        "degraded RAID 1 can assemble read-only"
+    );
+    check(
+        $canAssemble->invoke($service, "raid5", 3, 2, "") === true,
+        "degraded RAID 5 can assemble read-only"
+    );
+    check(
+        $canAssemble->invoke($service, "raid5", 3, 1, "") === false,
+        "RAID 5 with too few members is refused"
+    );
+    check(
+        $canAssemble->invoke($service, "raid6", 4, 2, "") === true,
+        "degraded RAID 6 can assemble read-only"
+    );
+    check(
+        $canAssemble->invoke($service, "raid10", 4, 3, "near=2") === true,
+        "degraded RAID 10 can assemble read-only"
+    );
+    check(
+        $canAssemble->invoke($service, "raid10", 4, 2, "near=2") === false,
+        "RAID 10 with too few members is refused"
+    );
+    check(
+        $canAssemble->invoke($service, "raid0", 2, 2, "") === true,
+        "complete RAID 0 can assemble read-only"
+    );
+    check(
+        $canAssemble->invoke($service, "raid0", 2, 1, "") === false,
+        "degraded RAID 0 is refused"
+    );
+
+    $reason = $reflection->getMethod("getRecoveryReason");
+    $reason->setAccessible(true);
+    check(
+        $reason->invoke($service, "raid5", 3, 2, "") === "",
+        "RAID 5 has no recovery blocker"
+    );
+    check(
+        $reason->invoke($service, "raid0", 2, 1, "") !== "",
+        "degraded RAID 0 has a recovery blocker"
+    );
+    check(
+        $reason->invoke($service, "raid6", 4, 1, "") !== "",
+        "RAID 6 with too few members has a blocker"
+    );
+    check(
+        $reason->invoke($service, "raid1", 0, 1, "") !== "",
+        "unknown array size has a blocker"
+    );
+
+    $readOnly = $reflection->getMethod("isReadOnlyMountOptions");
+    $readOnly->setAccessible(true);
+    check($readOnly->invoke($service, "ro,relatime") === true, "ro mount option");
+    check($readOnly->invoke($service, "rw,relatime") === false, "rw mount option");
+    check($readOnly->invoke($service, "") === false, "empty mount options");
+
     echo "PHP parser checks passed.\n";
 }

@@ -1,14 +1,24 @@
-openmediavault-md-rescue (1.0.0) stable; urgency=medium
+openmediavault-md-rescue (1.1.0) stable; urgency=medium
 
-  * Initial release.
-  * Add a Workbench page below Storage > Multiple Device with array status,
-    emergency force-assemble, single-disk conversion, mdadm.conf/initramfs
-    refresh and a guided reconnect/replace wizard.
-  * Add strict safety checks for mounted, swap-backed and active MD member
-    disks, RAID 1 level checks and array state validation.
-  * Add optional boot-time assembly of safe inactive RAID 1 arrays before
-    local-fs-pre.target.
-  * Synchronize mdadm.conf ARRAY definitions while preserving the OMV
-    managed header and mail settings.
+  * Add read-only degraded assembly for RAID 1, RAID 5, RAID 6 and RAID 10.
+    A complete RAID 0 can also be assembled read-only; a degraded RAID 0 is
+    explicitly refused because its missing stripes cannot be reconstructed.
+  * Force-assemble arrays read-only by default and add explicit
+    Remount read-write and Remount read-only actions. Remounting read-write
+    uses mdadm --readwrite before the filesystem is switched to rw.
+  * Add an Analyze / dry-run action that prints planned commands, safety
+    findings and the backup path without changing any disk or array.
+  * Add a Reconnect / restore page that scans attached disks for MD metadata
+    and assembles the original array read-only, including arrays that are not
+    present in /proc/mdstat.
+  * Try mdadm --re-add before wiping a replacement disk. If re-add succeeds,
+    no wipe or partition clone is performed.
+  * Create recovery backups of mdadm.conf, fstab, mdstat, mdadm detail/examine
+    output and partition tables before force-assembly, conversion, member
+    recovery or reconnect restore.
+  * Disable wiping in the recovery wizard by default.
+  * Keep the optional boot-time assembly service limited to RAID 1 so an
+    automatic boot cannot mount a degraded RAID 5/6/10 array read-write.
+  * Update the Workbench page, RPC datamodels, tests and documentation.
 
- -- Felix <felix@homeomvnas.local>  Fri, 11 Dec 2026 18:00:00 +0100
+ -- Felix <felix@homeomvnas.local>  Fri, 11 Dec 2026 20:00:00 +0100

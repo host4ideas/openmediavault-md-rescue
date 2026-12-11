@@ -35,10 +35,12 @@ REQUIRED_FILES = [
     "usr/share/openmediavault/engined/rpc/mdrescue.inc",
     "usr/share/openmediavault/workbench/component.d/omv-storage-mdrescue-datatable-page.yaml",
     "usr/share/openmediavault/workbench/component.d/omv-storage-mdrescue-recover-form-page.yaml",
+    "usr/share/openmediavault/workbench/component.d/omv-storage-mdrescue-reconnect-form-page.yaml",
     "usr/share/openmediavault/workbench/component.d/omv-storage-mdrescue-settings-form-page.yaml",
     "usr/share/openmediavault/workbench/navigation.d/storage.mdrescue.yaml",
     "usr/share/openmediavault/workbench/route.d/storage.mdrescue.yaml",
     "usr/share/openmediavault/workbench/route.d/storage.mdrescue.recover.yaml",
+    "usr/share/openmediavault/workbench/route.d/storage.mdrescue.reconnect.yaml",
     "usr/share/openmediavault/workbench/route.d/storage.mdrescue.settings.yaml",
     "srv/salt/omv/deploy/mdrescue/default.sls",
     "srv/salt/omv/deploy/mdrescue/init.sls",
@@ -72,6 +74,58 @@ def main() -> int:
         except yaml.YAMLError as exc:
             fail(f"invalid YAML in {path.relative_to(ROOT)}: {exc}")
 
+    recover_yaml = yaml.safe_load(
+        (
+            ROOT
+            / "usr/share/openmediavault/workbench/component.d/"
+            "omv-storage-mdrescue-recover-form-page.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    recover_fields = recover_yaml["data"]["config"]["fields"]
+    wipe_field = next(
+        (field for field in recover_fields if field.get("name") == "wipe_disk"),
+        None,
+    )
+    if wipe_field is None:
+        fail("the recovery form is missing the wipe_disk field")
+    if wipe_field.get("value") is not False:
+        fail("the recovery form must default wipe_disk to false")
+
+    datatable_yaml = yaml.safe_load(
+        (
+            ROOT
+            / "usr/share/openmediavault/workbench/component.d/"
+            "omv-storage-mdrescue-datatable-page.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    action_texts = {
+        action.get("text")
+        for action in datatable_yaml["data"]["config"]["actions"]
+        if isinstance(action, dict)
+    }
+    for required_action in (
+        "Analyze / dry run",
+        "Force assemble (read-only)",
+        "Remount read-write",
+        "Remount read-only",
+        "Reconnect / restore original array",
+    ):
+        if not any(required_action in str(text) for text in action_texts):
+            fail(f"the datatable is missing the action: {required_action}")
+
+    rpc_model = (
+        ROOT / "usr/share/openmediavault/datamodels/rpc.mdrescue.json"
+    ).read_text(encoding="utf-8")
+    for rpc_id in (
+        "rpc.mdrescue.forceassemble",
+        "rpc.mdrescue.remountreadwrite",
+        "rpc.mdrescue.remountreadonly",
+        "rpc.mdrescue.analyze",
+        "rpc.mdrescue.restorearray",
+    ):
+        if rpc_id not in rpc_model:
+            fail(f"RPC datamodel is missing: {rpc_id}")
+
     try:
         ET.parse(ROOT / "docs" / "banner.svg")
     except ET.ParseError as exc:
@@ -91,9 +145,14 @@ def main() -> int:
     for method in (
         "getArrays",
         "getCandidateDisks",
+        "getRecoverableArrays",
         "forceAssemble",
+        "remountReadWrite",
+        "remountReadOnly",
         "convertSingleDisk",
         "addMember",
+        "analyze",
+        "restoreArray",
         "updateInitramfs",
         "getSettings",
         "setSettings",

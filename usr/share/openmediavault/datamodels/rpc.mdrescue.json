@@ -8,6 +8,35 @@
 				"type": "string",
 				"format": "devicefile",
 				"required": true
+			},
+			"read_only": {
+				"type": "boolean"
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.remountreadwrite",
+	"params": {
+		"type": "object",
+		"properties": {
+			"devicefile": {
+				"type": "string",
+				"format": "devicefile",
+				"required": true
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.remountreadonly",
+	"params": {
+		"type": "object",
+		"properties": {
+			"devicefile": {
+				"type": "string",
+				"format": "devicefile",
+				"required": true
 			}
 		}
 	}
@@ -46,6 +75,43 @@
 			},
 			"clone_partitions": {
 				"type": "boolean",
+				"required": true
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.analyze",
+	"params": {
+		"type": "object",
+		"properties": {
+			"md_device": {
+				"type": "string",
+				"format": "devicefile",
+				"required": true
+			},
+			"disk_device": {
+				"type": "string",
+				"format": "devicefile"
+			},
+			"wipe_disk": {
+				"type": "boolean"
+			},
+			"clone_partitions": {
+				"type": "boolean"
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.mdrescue.restorearray",
+	"params": {
+		"type": "object",
+		"properties": {
+			"uuid": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 128,
 				"required": true
 			}
 		}

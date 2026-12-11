@@ -1,0 +1,62 @@
+version: "1.0"
+type: component
+data:
+  name: omv-storage-mdrescue-reconnect-form-page
+  type: formPage
+  config:
+    hints:
+      - type: info
+        text: _("This page scans every attached disk for Linux MD metadata and assembles a disconnected original array <strong>read-only</strong>. It never wipes, grows, shrinks or recreates an array. RAID 0 is only restorable when every member is present; a degraded RAID 0 is refused because its data cannot be reconstructed from the remaining stripes.")
+        dismissible: true
+        stateId: 8f3c1a72-5d4e-4b96-a1c7-2e9f6b8d4a53
+      - type: warning
+        text: _("Reconnect the original disks before restoring. Do not use a stale disk as a replacement and do not write to a degraded RAID 5/6/10 array until the missing member is back or the array has been checked.")
+        dismissible: true
+        stateId: 2b6e9d41-7a8c-4f3e-b5d1-9c0a7e2f6b84
+    fields:
+      - type: select
+        name: uuid
+        label: _("Detected original array")
+        placeholder: _("Select a disconnected array ...")
+        hint: _("The list is built from mdadm metadata on the currently attached disks. Only arrays that are not already active are shown.")
+        valueField: uuid
+        textField: description
+        store:
+          proxy:
+            service: MdRescue
+            get:
+              method: getRecoverableArrays
+          filters:
+            - operator: falsy
+              arg0:
+                prop: assembled
+          sorters:
+            - dir: asc
+              prop: description
+        validators:
+          required: true
+    buttons:
+      - template: submit
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Assemble the original array {{ uuid }} read-only from its detected members? This does not wipe or recreate the array. If members are missing, the array will start degraded and read-only. Verify the data before using Remount read-write.")
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Restore original MD array")
+              width: 75%
+              startOnInit: true
+              request:
+                service: MdRescue
+                method: restoreArray
+                params:
+                  uuid: "{{ uuid }}"
+              buttons:
+                stop:
+                  hidden: true
+            successUrl: /storage/mdrescue
+      - template: cancel
+        execute:
+          type: url
+          url: /storage/mdrescue

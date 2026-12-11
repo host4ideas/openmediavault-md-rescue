@@ -6,7 +6,7 @@ data:
   config:
     hints:
       - type: info
-        text: _("<strong>Destructive to the target disk only.</strong> The array's healthy member is not wiped, but the selected replacement disk or partition must not contain data you need. Wiping removes file system, partition-table and MD signatures from the target. Adding a member starts a RAID 1 rebuild; do not power off or reboot during the rebuild.")
+        text: _("<strong>Destructive to the target disk only.</strong> The array's healthy member is not wiped, but the selected replacement disk or partition must not contain data you need. The plugin backs up mdadm metadata and partition tables, then tries <kbd>mdadm --re-add</kbd> before wiping anything. Wiping removes file system, partition-table and MD signatures from the target and is disabled by default. Adding a member starts a RAID 1 rebuild; do not power off or reboot during the rebuild.")
         dismissible: true
         stateId: a7c4e2b1-6f3d-4a8c-9e2b-1d5f7a9c3e64
     fields:
@@ -52,18 +52,37 @@ data:
       - type: checkbox
         name: wipe_disk
         label: _("Wipe old superblock and partition table")
-        hint: _("Runs wipefs -a and mdadm --zero-superblock on the target. Keep enabled for a used or previously removed disk.")
-        value: true
+        hint: _("Runs wipefs -a and mdadm --zero-superblock on the target. Disabled by default. The plugin first tries mdadm --re-add; enable wiping for a blank replacement or a disk whose old metadata cannot be reused.")
+        value: false
       - type: checkbox
         name: clone_partitions
         label: _("Clone partition table from healthy member")
         hint: _("Required when the array uses partitions (for example /dev/sda1) and you selected a whole replacement disk. The healthy disk's GPT layout is copied with sgdisk -R and new GUIDs are generated with sgdisk -G.")
         value: false
     buttons:
+      - text: _("Dry run")
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Member recovery dry run")
+              width: 75%
+              startOnInit: true
+              request:
+                service: MdRescue
+                method: analyze
+                params:
+                  md_device: "{{ md_device }}"
+                  disk_device: "{{ disk_device }}"
+                  wipe_disk: "{{ wipe_disk }}"
+                  clone_partitions: "{{ clone_partitions }}"
+              buttons:
+                stop:
+                  hidden: true
       - template: submit
         confirmationDialogConfig:
           template: confirmation
-          message: _("Add {{ disk_device }} to {{ md_device }}? Wipe enabled = {{ wipe_disk }}; clone partitions = {{ clone_partitions }}. This starts a RAID rebuild and cannot be undone from this wizard.")
+          message: _("Add {{ disk_device }} to {{ md_device }}? The plugin backs up mdadm metadata and partition tables, then tries mdadm --re-add first. Wipe enabled = {{ wipe_disk }}; clone partitions = {{ clone_partitions }}. This starts a RAID rebuild and cannot be undone from this wizard.")
         execute:
           type: taskDialog
           taskDialog:

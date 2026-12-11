@@ -10,10 +10,12 @@ Rules-Requires-Root: no
 
 Package: openmediavault-md-rescue
 Architecture: all
-Depends: openmediavault (>= 7.0), openmediavault-md, mdadm, gdisk, util-linux, python3, initramfs-tools
+Depends: openmediavault (>= 7.0), openmediavault-md, mdadm, gdisk, parted, fdisk, util-linux, python3, initramfs-tools
 Priority: optional
 Description: openmediavault Linux MD rescue and recovery plugin
- Companion plugin for openmediavault-md that force-assembles inactive
- degraded RAID 1 arrays, converts a degraded two-disk mirror to single-disk
- mode, wipes and re-adds replacement members, updates mdadm.conf and
- initramfs, and optionally assembles safe inactive RAID 1 arrays at boot.
+ Companion plugin for openmediavault-md that assembles inactive degraded
+ RAID 1/5/6/10 arrays read-only, restores original arrays after disks are
+ reconnected, converts a degraded two-disk mirror to single-disk mode,
+ re-adds or replaces members, backs up mdadm metadata and partition tables,
+ updates mdadm.conf and initramfs, and optionally assembles safe inactive
+ RAID 1 arrays at boot.
