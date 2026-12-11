@@ -22,3 +22,18 @@ openmediavault-md-rescue (1.1.0) stable; urgency=medium
   * Update the Workbench page, RPC datamodels, tests and documentation.
 
  -- Felix <felix@homeomvnas.local>  Fri, 11 Dec 2026 20:00:00 +0100
+
+openmediavault-md-rescue (1.0.0) stable; urgency=medium
+
+  * Initial release.
+  * Add a Workbench page below Storage > Multiple Device with array status,
+    emergency force-assemble, single-disk conversion, mdadm.conf/initramfs
+    refresh and a guided reconnect/replace wizard.
+  * Add strict safety checks for mounted, swap-backed and active MD member
+    disks, RAID 1 level checks and array state validation.
+  * Add optional boot-time assembly of safe inactive RAID 1 arrays before
+    local-fs-pre.target.
+  * Synchronize mdadm.conf ARRAY definitions while preserving the OMV
+    managed header and mail settings.
+
+ -- Felix <felix@homeomvnas.local>  Fri, 11 Dec 2026 18:00:00 +0100
